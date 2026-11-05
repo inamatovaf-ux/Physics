@@ -1,0 +1,159 @@
+<!doctype html><html lang="kk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Координаталар және бұрыштар</title>
+<style>
+:root{--bg:#f3f5ff;--card:#fff;--ink:#1b2250;--mut:#5b6390;--line:#dfe3f7;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#12152e;--card:#1c2147;--ink:#eef0ff;--mut:#a9b0da;--line:#343b70}}
+*{box-sizing:border-box}body{margin:0;font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink)}
+header{background:linear-gradient(135deg,#4f46e5,#18a999);color:#fff;padding:20px 14px 0;text-align:center}
+h1{margin:0 0 12px;font-size:25px}
+nav{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
+nav button{border:0;padding:10px 16px;border-radius:14px 14px 0 0;background:rgba(255,255,255,.22);color:#fff;font:600 15px system-ui;cursor:pointer}
+nav .on{background:var(--bg);color:var(--ink)}
+main{max-width:980px;margin:auto;padding:16px}section{display:none}section.on{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:14px;box-shadow:0 4px 18px rgba(70,70,170,.08)}
+.row{display:flex;gap:14px;flex-wrap:wrap}.row>*{flex:1 1 300px;min-width:0}
+h2{margin:0 0 8px;font-size:19px}svg{width:100%;height:auto;display:block}
+.gl{stroke:var(--line);stroke-width:1;fill:none}.ax{stroke:var(--ink);stroke-width:2}.tx{fill:var(--mut);font-size:11px}
+.chip,.b{border:2px solid #5b5bf0;background:transparent;color:var(--ink);padding:7px 14px;border-radius:12px;font:600 14px system-ui;cursor:pointer;margin:0 6px 6px 0}
+.chip.on,.b.pri,.b.on{background:#5b5bf0;color:#fff}.b:disabled{opacity:.35;cursor:default}
+#pl{cursor:crosshair;border-radius:12px;overflow:hidden}
+.hint{background:rgba(91,91,240,.1);border-left:4px solid #5b5bf0;padding:8px 12px;border-radius:8px;margin:8px 0;font-size:15px}
+.ans{background:rgba(24,169,153,.16);border-left:4px solid #18a999;padding:8px 12px;border-radius:8px;margin-top:8px;font-size:17px}
+table{border-collapse:collapse;width:100%;font-size:14px}td,th{border-bottom:1px solid var(--line);padding:4px 6px;text-align:left}
+.mir{display:flex;align-items:center;gap:14px;justify-content:center;font-size:44px;margin:8px 0}.mir i{width:8px;height:70px;background:linear-gradient(#9aa,#fff,#9aa);border-radius:4px}
+select,input[type=range]{font:inherit;max-width:100%}.ok{color:#0e8f80;font-weight:700}.no{color:#ef476f;font-weight:700}
+</style></head><body>
+<header><h1>📐 Координаталар және бұрыштар</h1>
+<nav><button class="on" data-t="a">① Жазықтық және симметрия</button><button data-t="b">② Бұрыштар: Z ережесі</button></nav></header>
+<main>
+<section id="a" class="on">
+<div class="card"><h2>🧭 Жазықтықтағы нүкте</h2>
+Түзуде бір сан — бір нүкте. Екінші ось қосамыз: <b>Oy</b> (тік), <b>Ox</b> (көлденең). Нүкте = <b>(x; y)</b>.
+<div class="hint">🏢 Үй мекенжайы сияқты: алдымен Ox бойымен (→ «+», ← «−»), сосын Oy бойымен (↑ «+», ↓ «−»).</div>
+<b>Тапсырма:</b> (3; 2), (−2; 4), (1; −3) нүктелерін қой. Қай ширекте?</div>
+<div class="row"><div class="card"><div id="pl"></div><div id="rd" class="tx" style="font-size:14px;margin-top:6px">&nbsp;</div></div>
+<div class="card"><h2>🪞 Кез келген симметрия</h2>
+<button class="b on" id="mp">✏️ Нүкте қою</button><button class="b" id="mm">🪞 Айна қою</button><br>
+<select id="mt"><option value="l">айна — түзу (2 нүкте бас)</option><option value="p">айна — нүкте (1 нүкте бас)</option></select>
+<div style="margin:8px 0"><button class="b" onclick="sm('x')">Ox</button><button class="b" onclick="sm('y')">Oy</button><button class="b" onclick="sm('d')">y = x</button><button class="b" onclick="sm('e')">y = −x</button><button class="b" onclick="sm('o')">O</button></div>
+<label><input type="checkbox" id="cn"> нүктелерді қосу</label> · <label><input type="checkbox" id="gp" checked> жолын көрсету</label><br>
+<button class="b" id="cl" style="margin-top:8px">Тазалау</button>
+<div id="lst" style="font-weight:600;font-size:14px"></div>
+<div class="hint"><b>Қалай салады?</b><br>1. Нүктеден айнаға перпендикуляр түсір (⌐).<br>2. Арақашықтықты өлше (жасыл белгілер тең).<br>3. Айнаның арғы жағына сонша қашықтық сал.</div>
+<table><tr><th>Симметрия</th><th>(x; y) →</th></tr><tr><td>Ox осі</td><td>(x; −y)</td></tr><tr><td>Oy осі</td><td>(−x; y)</td></tr><tr><td>y = x</td><td>(y; x)</td></tr><tr><td>y = −x</td><td>(−y; −x)</td></tr><tr><td>O нүктесі</td><td>(−x; −y)</td></tr></table>
+<div class="tx" style="font-size:13px;margin-top:6px">Ширектер: I (+;+) · II (−;+) · III (−;−) · IV (+;−)</div></div></div>
+<div class="card"><h2>📝 Тест №20 есептері</h2><div id="tc"></div><p id="tq" style="font-weight:600;margin:4px 0">Есепті таңда ↑</p><div id="ts"></div><div id="ta"></div>
+<div style="margin-top:8px"><button class="b" id="tp" disabled>◀ Артқа</button><button class="b pri" id="tn" disabled>Қадам ▶</button></div></div>
+</section>
+<section id="b">
+<div class="card"><h2>🔤 Z ережесі (айқыш бұрыштар)</h2>
+Екі түзуді қиятын сызық «Z» әрпін салады. Z ішіндегі екі бұрыш тең — <b>түзулер параллель болса ғана</b>.
+<div class="row"><div><svg viewBox="0 0 460 290" id="lab"></svg></div><div>
+<p>Қиюшының еңкеюі: <input type="range" id="sa" min="40" max="140" value="65"></p>
+<p>Төменгі түзудің еңкеюі (0° = параллель): <input type="range" id="st" min="-20" max="20" value="0"></p>
+<label><input type="checkbox" id="zc" checked> Z әрпін көрсету</label><br>
+<button class="b" id="zp" style="margin-top:8px">Параллель ету</button>
+<p id="lm" style="font-size:17px"></p>
+<div class="hint">C-форма (бір жақты бұрыштар): қосындысы 180°.</div></div></div></div>
+<div class="card"><h2>📝 Бұрыш есептері</h2><div id="ac"></div><p id="aq" style="font-weight:600;margin:4px 0"></p><svg viewBox="0 0 400 330" id="as" style="max-width:520px;margin:auto"></svg><div id="at"></div><div id="aa"></div>
+<div style="margin-top:8px"><button class="b" id="ap" disabled>◀ Артқа</button><button class="b pri" id="an">Қадам ▶</button></div></div>
+</section></main>
+<script>
+const q=s=>document.querySelector(s),S=30,O=225,X=x=>O+S*x,Y=y=>O-S*y,L='ABCDEFGH',r2=v=>+v.toFixed(2);
+const M={x:{t:'l',a:[0,0],b:[1,0]},y:{t:'l',a:[0,0],b:[0,1]},d:{t:'l',a:[0,0],b:[1,1]},e:{t:'l',a:[0,0],b:[1,-1]},o:{t:'p',c:[0,0]}};
+const E0=()=>({p:[],pl:0,m:null,q:0});let st=E0(),md='p';
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button,section').forEach(e=>e.classList.remove('on'));b.classList.add('on');q('#'+b.dataset.t).classList.add('on')});
+function rf(p,m){if(m.t=='p')return[2*m.c[0]-p[0],2*m.c[1]-p[1],m.c];const a=m.a,dx=m.b[0]-a[0],dy=m.b[1]-a[1],t=((p[0]-a[0])*dx+(p[1]-a[1])*dy)/(dx*dx+dy*dy),f=[a[0]+t*dx,a[1]+t*dy];return[2*f[0]-p[0],2*f[1]-p[1],f]}
+const pt=(p,c,n)=>`<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="5.5" fill="${c}"/>`+(st.q?'':`<text x="${X(p[0])+8}" y="${Y(p[1])-8}" font-size="12.5" font-weight="700" fill="${c}">${n}(${r2(p[0])};${r2(p[1])})</text>`);
+const poly=(a,c,d)=>a.length>1?`<${a.length>2&&st.pl?'polygon':'polyline'} points="${a.map(p=>X(p[0])+','+Y(p[1])).join(' ')}" fill="${c}" fill-opacity=".13" stroke="${c}" stroke-width="2.5" ${d?'stroke-dasharray="6 4"':''}/>`:'';
+function draw(){let h='';const m=st.m,ok=m&&(m.t=='p'||m.b);
+for(let i=-7;i<=7;i++)h+=`<path class="gl" d="M${X(i)} 0V450M0 ${Y(i)}H450"/>`;
+h+=[['I',3.5,5.5],['II',-6,5.5],['III',-6.5,-5],['IV',3.5,-5]].map(a=>`<text x="${X(a[1])}" y="${Y(a[2])}" font-size="44" font-weight="800" fill="#5b5bf0" opacity=".13">${a[0]}</text>`).join('');
+h+=`<path class="ax" d="M0 ${O}H450M${O} 0V450"/><text x="438" y="${O-8}" fill="currentColor" font-weight="700">x</text><text x="${O+8}" y="14" fill="currentColor" font-weight="700">y</text>`;
+for(let i=-7;i<=7;i++)if(i)h+=`<text class="tx" x="${X(i)}" y="${O+15}" text-anchor="middle">${i}</text><text class="tx" x="${O-6}" y="${Y(i)+4}" text-anchor="end">${i}</text>`;
+if(m){if(m.t=='l'){if(m.b){const dx=m.b[0]-m.a[0],dy=m.b[1]-m.a[1];h+=`<path d="M${X(m.a[0]-20*dx)} ${Y(m.a[1]-20*dy)}L${X(m.a[0]+20*dx)} ${Y(m.a[1]+20*dy)}" stroke="#f4a300" stroke-width="3.5"/>`}h+=`<circle cx="${X(m.a[0])}" cy="${Y(m.a[1])}" r="6" fill="none" stroke="#f4a300" stroke-width="3"/>`+(m.b?`<circle cx="${X(m.b[0])}" cy="${Y(m.b[1])}" r="6" fill="none" stroke="#f4a300" stroke-width="3"/>`:'')}
+else h+=`<circle cx="${X(m.c[0])}" cy="${Y(m.c[1])}" r="8" fill="#f4a300"/><text x="${X(m.c[0])+10}" y="${Y(m.c[1])+16}" font-weight="800" fill="#f4a300">O</text>`}
+if(!st.q)h+=st.p.map(p=>`<path d="M${X(p[0])} ${O}V${Y(p[1])}M${O} ${Y(p[1])}H${X(p[0])}" stroke="#8890c0" stroke-dasharray="4 4" fill="none"/>`).join('');
+h+=poly(st.p,'#5b5bf0');
+if(ok){const g=st.p.map(p=>rf(p,m));h+=poly(g,'#ef476f',1);
+st.p.forEach((p,i)=>{const G=g[i],f=G[2],P=[X(p[0]),Y(p[1])],F=[X(f[0]),Y(f[1])],T=[X(G[0]),Y(G[1])],dl=Math.hypot(P[0]-F[0],P[1]-F[1]);if(dl<1||!q('#gp').checked)return;
+const n=[(P[0]-F[0])/dl,(P[1]-F[1])/dl],e=[-n[1],n[0]],tk=(A,B)=>{const c=[(A[0]+B[0])/2,(A[1]+B[1])/2];return `<path d="M${c[0]-6*e[0]} ${c[1]-6*e[1]}L${c[0]+6*e[0]} ${c[1]+6*e[1]}" stroke="#18a999" stroke-width="3"/>`};
+h+=`<path d="M${P}L${T}" stroke="#8890c0" stroke-dasharray="3 4" fill="none"/>`+tk(P,F)+tk(F,T)+`<circle cx="${F[0]}" cy="${F[1]}" r="3.5" fill="#f4a300"/>`;
+if(m.t=='l')h+=`<path d="M${F[0]+9*e[0]} ${F[1]+9*e[1]}L${F[0]+9*(e[0]+n[0])} ${F[1]+9*(e[1]+n[1])}L${F[0]+9*n[0]} ${F[1]+9*n[1]}" fill="none" stroke="#f4a300" stroke-width="1.8"/>`});
+h+=g.map((p,i)=>pt(p,'#ef476f',st.p[i][2]+'′')).join('')}
+h+=st.p.map(p=>pt(p,'#5b5bf0',p[2])).join('');
+q('#pl').innerHTML=`<svg viewBox="0 0 450 450">${h}</svg>`;
+q('#lst').innerHTML=st.p.map(p=>{const g=ok?rf(p,m):0;return `${p[2]}(${p[0]};${p[1]})`+(g?` → ${p[2]}′(${r2(g[0])};${r2(g[1])})`:'')}).join('<br>')}
+function sync(){q('#cn').checked=!!st.pl;if(st.m)q('#mt').value=st.m.t}
+function sm(k){st.m=JSON.parse(JSON.stringify(M[k]));sync();draw()}
+function xy(e){const r=q('#pl').getBoundingClientRect(),k=450/r.width;return[Math.round(((e.clientX-r.left)*k-O)/S),Math.round((O-(e.clientY-r.top)*k)/S)]}
+q('#pl').onclick=e=>{const[x,y]=xy(e);if(Math.abs(x)>7||Math.abs(y)>7)return;
+if(md=='m'){if(q('#mt').value=='p')st.m={t:'p',c:[x,y]};else if(st.m&&st.m.t=='l'&&!st.m.b){if(x!=st.m.a[0]||y!=st.m.a[1])st.m.b=[x,y]}else st.m={t:'l',a:[x,y]}}
+else{const i=st.p.findIndex(p=>p[0]==x&&p[1]==y);i>=0?st.p.splice(i,1):st.p.push([x,y,L[st.p.length%8]])}draw()};
+q('#pl').onmousemove=e=>{const[x,y]=xy(e);q('#rd').textContent=Math.abs(x)<8&&Math.abs(y)<8?`x = ${x}, y = ${y} → (${x}; ${y})`:''};
+const setMd=v=>{md=v;q('#mp').classList.toggle('on',v=='p');q('#mm').classList.toggle('on',v=='m')};
+q('#mp').onclick=()=>setMd('p');q('#mm').onclick=()=>setMd('m');
+q('#cn').onchange=e=>{st.pl=e.target.checked?1:0;draw()};q('#gp').onchange=draw;q('#cl').onclick=()=>{st=E0();sync();draw()};
+const A=[[2,5,'A'],[2,3,'D']],mir='<div class="mir"><b>134</b><i></i><b style="transform:scaleX(-1)">134</b></div>',H=[[1,3,''],[3,3,''],[3,5,''],[2,6,''],[1,5,'']];
+const T=[
+{n:'№4',q:'ABCD шаршысы берілген. B мен C координаталарын табыңыз.',s:[
+['A(2;5), D(2;3): екеуі де x = 2 түзуінде.',{p:A}],
+['AD = 5 − 3 = 2. Шаршының қабырғасы 2.',{p:A,pl:1}],
+['B — A-дан 2 оңға: (4;5). C — D-дан 2 оңға: (4;3).',{p:[[2,5,'A'],[4,5,'B'],[4,3,'C'],[2,3,'D']],pl:1}]],a:'B) B(4;5), C(4;3)'},
+{n:'№6',q:'d түзуіне қарағандағы симметрияны табыңыз.',s:[
+['d — y = x түзуі. Үйшік оның сол жағында.',{p:H,pl:1,q:1,rf:'d'}],
+['Бұл симметрияда сандар орын ауыстырады: (x;y) → (y;x). Төбенің ұшы (2;6) → (6;2): төбесі оңға қарайды.',{p:H,pl:1,q:1,rf:'d'}]],a:'D) төбесі оңға қараған үйшік'},
+{n:'№10',q:'K(−2; 1). L нүктесінің координатасын табыңыз.',s:[
+['K(−2;1) белгілейміз.',{p:[[-2,1,'K']]}],
+['K-дан L-ге 3 ұяшық оңға: x = −2 + 3 = 1.',{p:[[-2,1,'K'],[1,1,'']]}],
+['3 ұяшық төмен: y = 1 − 3 = −2. L(1;−2).',{p:[[-2,1,'K'],[1,1,''],[1,-2,'L']]}]],a:'B) (1; −2)'},
+{n:'№14',q:'A(2;4), B(−2;5), C(3;6) үшбұрышының абсцисса осіне қатысты симметриясы. Қайсысы III ширекте?',s:[
+['Үшбұрыш Ox-тен жоғары.',{p:[[2,4,'A'],[-2,5,'B'],[3,6,'C']],pl:1}],
+['Абсцисса осі — Ox. Симметрия: (x;y) → (x;−y).',{p:[[2,4,'A'],[-2,5,'B'],[3,6,'C']],pl:1,rf:'x'}],
+['A′(2;−4) — IV, C′(3;−6) — IV, B′(−2;−5) — III (x<0, y<0). Тек B.',{p:[[2,4,'A'],[-2,5,'B'],[3,6,'C']],pl:1,rf:'x'}]],a:'A) Тек B'},
+{n:'№15',q:'134 санының айнадағы көрінісі (айна оң жақта).',s:[
+['Айна оң жақта: сол-оңға аударылады.',{m:1}],
+['Цифрлар реті кері (4, 3, 1), әр цифр айнадағыдай.',{m:1}]],a:'A) 4, 3, 1 — айналы цифрлармен'},
+{n:'№20',q:'d түзуінің теңдеуін табыңыз.',s:[
+['Түзу Ox-ті 4-те, Oy-ті −3-те қияды.',{p:[[4,0,''],[0,-3,'']],m:{t:'l',a:[4,0],b:[0,-3]},q:1}],
+['B: 3x − 4y − 12. (4;0): 12 − 12 = 0 ✓. (0;−3): 12 − 12 = 0 ✓. 4x − 3y − 12 үшін (4;0) → 4 ≠ 0 ✗.',{p:[[4,0,''],[0,-3,'']],m:{t:'l',a:[4,0],b:[0,-3]},q:1}]],a:'B) 3x − 4y − 12 = 0'},
+{n:'№36',q:'A(x;1) және B(5;y) E(2;−1) нүктесіне қатысты симметриялы. Тік төртбұрыштың ауданы?',s:[
+['E — AB кесіндісінің ортасы.',{p:[[2,-1,'E']]}],
+['(x+5)/2 = 2 → x = −1; (1+y)/2 = −1 → y = −3. A(−1;1), B(5;−3).',{p:[[-1,1,'A']],m:{t:'p',c:[2,-1]}}],
+['Қабырғалары осьтерге параллель: ені 5 − (−1) = 6, биіктігі 1 − (−3) = 4.',{p:[[-1,1,'A'],[5,1,''],[5,-3,'B'],[-1,-3,'']],pl:1}],
+['S = 6 · 4 = 24.',{p:[[-1,1,'A'],[5,1,''],[5,-3,'B'],[-1,-3,'']],pl:1}]],a:'D) 24'}];
+let ti=-1,si=0;
+function ch(i){q('#tc').innerHTML=T.map((t,k)=>`<button class="chip${k==i?' on':''}" onclick="tk(${k},0)">${t.n}</button>`).join('')}
+function tk(i,j){ti=i;si=j;const t=T[i],s=t.s[j];st=Object.assign(E0(),JSON.parse(JSON.stringify(s[1])));if(st.rf)st.m=JSON.parse(JSON.stringify(M[st.rf]));sync();draw();ch(i);q('#tq').textContent=t.q;
+q('#ts').innerHTML=`<div class="hint"><b>Қадам ${j+1}/${t.s.length}.</b> ${s[0]}</div>`+(s[1].m===1?mir:'');
+q('#ta').innerHTML=j==t.s.length-1?`<div class="ans">✅ Жауабы: <b>${t.a}</b></div>`:'';q('#tp').disabled=!j;q('#tn').disabled=j==t.s.length-1}
+q('#tp').onclick=()=>tk(ti,si-1);q('#tn').onclick=()=>tk(ti,si+1);ch(-1);draw();
+const nz=w=>{const m=Math.hypot(w[0],w[1]);return[w[0]/m,w[1]/m]};
+function arc(c,u,v,r,col,t){u=nz(u);v=nz(v);let d=Math.atan2(v[1],v[0])-Math.atan2(u[1],u[0]);while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;const m=nz([u[0]+v[0],u[1]+v[1]]);
+return `<path d="M${c[0]} ${c[1]}L${c[0]+r*u[0]} ${c[1]+r*u[1]}A${r} ${r} 0 0 ${d>0?1:0} ${c[0]+r*v[0]} ${c[1]+r*v[1]}Z" fill="${col}" fill-opacity=".3" stroke="${col}" stroke-width="2"/><text x="${c[0]+(r+17)*m[0]}" y="${c[1]+(r+17)*m[1]+4}" text-anchor="middle" font-size="13" font-weight="800" fill="${col}">${t}</text>`}
+function lab(){const a=+q('#sa').value*Math.PI/180,tv=+q('#st').value,t=tv*Math.PI/180,P=[230,70],k=150/Math.sin(a),Q=[P[0]-k*Math.cos(a),220],d=[Math.cos(t),Math.sin(t)],u=[-1,0],v=[Q[0]-P[0],Q[1]-P[1]],w=[-v[0],-v[1]];
+const ang=(p,r)=>Math.round(Math.acos((p[0]*r[0]+p[1]*r[1])/Math.hypot(p[0],p[1])/Math.hypot(r[0],r[1]))*180/Math.PI),A1=ang(u,v),A2=ang(d,w),ok=Math.abs(tv)<1;
+let h=`<path d="M0 70H460" stroke="currentColor" stroke-width="3"/><path d="M${Q[0]-300*d[0]} ${Q[1]-300*d[1]}L${Q[0]+300*d[0]} ${Q[1]+300*d[1]}" stroke="currentColor" stroke-width="3"/><path d="M${P[0]-v[0]*.25} ${P[1]-v[1]*.25}L${Q[0]+v[0]*.25} ${Q[1]+v[1]*.25}" stroke="#5b5bf0" stroke-width="3"/>`;
+if(q('#zc').checked)h+=`<path d="M${P[0]-130} 70L${P[0]} ${P[1]}L${Q[0]} ${Q[1]}L${Q[0]+130*d[0]} ${Q[1]+130*d[1]}" fill="none" stroke="#f4a300" stroke-width="9" opacity=".4" stroke-linecap="round" stroke-linejoin="round"/>`;
+h+=arc(P,u,v,34,'#5b5bf0',A1+'°')+arc(Q,d,w,34,ok?'#18a999':'#ef476f',A2+'°');
+q('#lab').innerHTML=h;q('#lm').innerHTML=ok?`<span class="ok">✅ Түзулер параллель → ${A1}° = ${A2}°</span>`:`<span class="no">❌ Параллель емес → ${A1}° ≠ ${A2}°. Z жұмыс істемейді!</span>`}
+['#sa','#st','#zc'].forEach(s=>q(s).oninput=lab);q('#zp').onclick=()=>{q('#st').value=0;lab()};lab();
+const P5=[[20,260],[120,260],[147,185],[247,185],[274,110],[374,110]];
+function d2(j){const ln=(a,b,c,w)=>`<path d="M${a}L${b}" stroke="${c}" stroke-width="${w||2.5}" fill="none" stroke-dasharray="${c=='#f4a300'?'6 4':''}"/>`,tx=(x,y,s,c)=>`<text x="${x}" y="${y}" font-size="13" font-weight="800" fill="${c||'#5b5bf0'}">${s}</text>`;
+let h=ln('100 40','340 40','currentColor')+ln('192 152','340 152','currentColor')+ln('100 40','30 200 132 304 192 152','#5b5bf0',3.5)+tx(86,34,'A','currentColor')+tx(344,44,'F','currentColor')+tx(196,146,'D','currentColor')+tx(344,156,'E','currentColor')+tx(14,208,'B','currentColor')+tx(136,322,'C','currentColor')+tx(116,64,'t')+tx(205,174,'t');
+if(j<1)h+=tx(52,202,'110°','#18a999');
+if(j>=1)h+=ln('30 200','340 200','#f4a300')+tx(46,182,'180°−t','#ef476f')+tx(56,224,'t−70°','#18a999');
+if(j>=2)h+=ln('20 304','340 304','#f4a300')+tx(66,298,'t−70°','#18a999')+tx(152,296,'180°−t','#ef476f');
+if(j>=3)h+=tx(112,258,'α = 70°','#ef476f');return h}
+function d3(j){const P=P5,sh=(k,c,t)=>{const u=k==1?[-1,0]:[P[k-1][0]-P[k][0],P[k-1][1]-P[k][1]],v=k%2?[P[k+1][0]-P[k][0],P[k+1][1]-P[k][1]]:[1,0];return arc(P[k],u,v,22,c,t)};
+let h=`<path d="M${P.map(p=>p.join(' ')).join('L')}" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round"/>`;
+if(j>=1&&j<=3)h=`<path d="M${P.slice(j-1,j+3).map(p=>p.join(' ')).join('L')}" fill="none" stroke="#f4a300" stroke-width="12" opacity=".4" stroke-linejoin="round" stroke-linecap="round"/>`+h;
+h+=sh(1,'#18a999','110°');[2,3,4].forEach((k,i)=>h+=sh(k,j>i?'#18a999':'#f4a300',j>i?'110°':['a','b','c'][i]+'?'));
+h+=['I','II','III','IV','V'].map((n,i)=>`<text class="tx" font-size="13" x="${(P[i][0]+P[i+1][0])/2+(i%2?14:-4)}" y="${(P[i][1]+P[i+1][1])/2+(i%2?4:20)}">${n}</text>`).join('');return h}
+const AT=[
+{n:'№2',q:'AF ∥ DE, ∠BAF = ∠CDE, ∠ABC = 110°, ∠BCD = α. α-ны табыңыз.',f:d2,s:['AF ∥ DE. A және D бұрыштары тең — t дейміз.','B арқылы AF-ке параллель жүргіземіз. t-мен бірге 180° (C-форма) → жоғарғы бөлігі 180° − t. Төменгі бөлігі: 110° − (180° − t) = t − 70°.','C арқылы да параллель. Z: CB-ның сол жағындағы бұрыш = t − 70°. Оң жағы (D сияқты): 180° − t.','α = 180° − (t − 70°) − (180° − t) = 70°. t қысқарады ✓'],a:'D) 70°'},
+{n:'№3',q:'I ∥ III ∥ V, II ∥ IV, бұрыш 110°. a + b + c-ны табыңыз.',f:d3,s:['Баспалдақ — жалғасқан Z әріптері. 110° берілген; a, b, c белгісіз.','Z №1 (I, II, III): I ∥ III, қиюшы II → a = 110°.','Z №2 (II, III, IV): II ∥ IV, қиюшы III → b = a = 110°.','Z №3 (III, IV, V): III ∥ V, қиюшы IV → c = 110°.','a + b + c = 110° + 110° + 110° = 330°.'],a:'D) 330°'}];
+let ai=0,aj=0;
+function ak(i,j){ai=i;aj=j;const t=AT[i];q('#ac').innerHTML=AT.map((x,k)=>`<button class="chip${k==i?' on':''}" onclick="ak(${k},0)">${x.n}</button>`).join('');q('#aq').textContent=t.q;q('#as').innerHTML=t.f(j);
+q('#at').innerHTML=`<div class="hint"><b>Қадам ${j+1}/${t.s.length}.</b> ${t.s[j]}</div>`;q('#aa').innerHTML=j==t.s.length-1?`<div class="ans">✅ Жауабы: <b>${t.a}</b></div>`:'';q('#ap').disabled=!j;q('#an').disabled=j==t.s.length-1}
+q('#ap').onclick=()=>ak(ai,aj-1);q('#an').onclick=()=>ak(ai,aj+1);ak(0,0);
+</script></body></html>
