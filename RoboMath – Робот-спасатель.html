@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>RoboMath – Робот-спасатель</title>
+<style>
+:root{--bg:#f4f7fd;--panel:#fff;--ink:#1f2a44;--mut:#5b6b8c;--line:#e0e6f2;--arena:#f9fbff;--soft:#eef3ff;--blue:#2f80ed;--green:#22b573;--red:#ff4d5e;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121826;--panel:#1b2438;--ink:#eef2fb;--mut:#a3b0cc;--line:#2d3a57;--arena:#16203a;--soft:#243153}}
+:root[data-theme="dark"]{--bg:#121826;--panel:#1b2438;--ink:#eef2fb;--mut:#a3b0cc;--line:#2d3a57;--arena:#16203a;--soft:#243153}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 "Trebuchet MS","Segoe UI",system-ui,sans-serif}
+header{padding:12px 18px;background:var(--panel);border-bottom:4px solid #ffc928;display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center}
+h1{margin:0;font-size:1.5rem}h1 span{color:var(--blue)}h2{margin:0 0 8px;font-size:1.1rem}
+.badge{background:#fff4cc;color:#5a4300;border:2px solid #ffc928;border-radius:99px;padding:3px 12px;font-size:.8rem;font-weight:700}
+main{max-width:1050px;margin:0 auto;padding:14px 18px 24px}
+.panel{background:var(--panel);border:2px solid var(--line);border-radius:18px;padding:14px;margin-bottom:14px}
+.two{display:grid;grid-template-columns:1.2fr 1fr;gap:14px}@media(max-width:860px){.two{grid-template-columns:1fr}}
+svg{width:100%;height:auto;display:block;border-radius:12px;background:var(--arena)}
+.shake{animation:sh .4s}@keyframes sh{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.counters{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.counters div{background:var(--soft);border-radius:12px;padding:8px;text-align:center}
+.counters b{display:block;font-size:1.3rem;color:var(--blue)}.counters small{color:var(--mut)}
+.ws{display:grid;grid-template-columns:150px 1fr;gap:12px}@media(max-width:520px){.ws{grid-template-columns:1fr}}
+.pal{display:flex;flex-direction:column;gap:8px;background:var(--soft);border-radius:14px;padding:10px}
+.pal small{color:var(--mut)}
+.code{background:var(--soft);border-radius:14px;padding:10px;min-height:150px}
+button{font:inherit;font-weight:700;border:0;border-radius:12px;padding:10px 16px;cursor:pointer;color:#fff;background:var(--blue)}
+button:disabled{opacity:.45;cursor:not-allowed}
+.tile{text-align:left;padding:10px}
+.blk{position:relative;padding:10px 12px;border-radius:12px;color:#fff;font-weight:700;margin-bottom:10px;display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.blk:after{content:"";position:absolute;left:18px;bottom:-8px;width:26px;height:9px;background:inherit;border-radius:0 0 8px 8px}
+.blk.end:after{display:none}
+.hat{background:#e6a800;color:#2b2000;border-radius:26px 26px 12px 12px}
+.f{background:#22b573}.b{background:#ff8a3d}.end{background:#ff4d5e;margin-bottom:0}
+.blk input{width:84px;padding:5px 8px;font:inherit;border:2px solid transparent;border-radius:8px;color:#1f2a44;background:#fff}
+.ctl{margin-left:auto;display:flex;gap:4px}.ctl button{padding:2px 9px;background:rgba(0,0,0,.28)}
+.run .ctl button,.run input{pointer-events:none}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+#run{background:var(--green)}#reset{background:var(--red)}#clr{background:#8a5cf6}.hide{display:none}
+#msg{min-height:1.4em;font-weight:700;color:var(--red);margin-top:6px}
+.res{border-radius:12px;padding:10px 12px;font-weight:700;margin:0 0 8px}
+.res.ok{background:#d9f7e8;color:#0b6b3f}.res.warn{background:#fff1cc;color:#6b4a00}.res.bad{background:#ffdfe2;color:#a3162a}
+.step{background:var(--soft);border-radius:10px;padding:7px 10px;margin:6px 0}
+</style>
+</head>
+<body>
+<header><h1>Robo<span>Math</span> · Робот-спасатель</h1><span class="badge">Симуляция, а не программа для настоящего робота</span></header>
+<main>
+  <section class="panel"><svg id="arena" viewBox="0 0 900 240" role="img" aria-label="Трасса от старта до человека"></svg></section>
+
+  <div class="two">
+    <section class="panel">
+      <h2>Программа</h2>
+      <div class="ws" id="ws">
+        <div class="pal"><b>Блоки</b>
+          <button class="tile f" data-add="f">＋ Вперёд на … об.</button>
+          <button class="tile b" data-add="b">＋ Назад на … об.</button>
+          <small>Нажми на блок, чтобы добавить его в программу. В блоке можно менять число оборотов.</small>
+        </div>
+        <div class="code">
+          <div class="blk hat">Когда нажата кнопка ▶</div>
+          <div id="stack"></div>
+          <div class="blk end">Стоп</div>
+        </div>
+      </div>
+      <div class="row">
+        <button id="run">▶ Пуск</button><button id="reset">↺ Сначала</button>
+        <button id="clr">Очистить</button><button id="showCalc">🧮 Показать расчёт</button>
+      </div>
+      <div id="msg" role="status" aria-live="polite"></div>
+    </section>
+    <section class="panel">
+      <h2>Наш робот</h2>
+      <svg id="close" viewBox="0 0 420 190" role="img" aria-label="Робот крупным планом"></svg>
+      <div class="counters">
+        <div><b id="cRot">0,00</b><small>обороты колеса</small></div>
+        <div><b id="cDist">0,00 см</b><small>пройденный путь</small></div>
+      </div>
+      <p style="color:var(--mut);margin:10px 0 0">Какие размеры нужны для расчёта? Реши сам и спроси учителя.</p>
+    </section>
+  </div>
+
+  <section class="panel hide" id="calcP"><h2>Расчёт</h2><div id="calc"></div></section>
+</main>
+
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const f = x => x.toFixed(2).replace(".", ",");          // округление только для показа
+const P = { d: 5, bump: 12, target: 1000 };             // см (фиксировано)
+const C = Math.PI * P.d, MAXN = 300, GY = 170, X0 = 60;
+let K = 0, ext = P.target, raf = 0, running = false, prog = [];
+const X = c => X0 + c * K;
+
+/* ---------- Минифигурка (человечек) ---------- */
+const MINI = `<rect x="3" y="-14" width="7" height="14" fill="#2f5fa8"/><rect x="11" y="-14" width="7" height="14" fill="#2f5fa8"/><rect x="2" y="-18" width="17" height="6" rx="1" fill="#2f5fa8"/>
+<rect x="1" y="-37" width="19" height="20" rx="2" fill="#e63946"/><rect x="8" y="-34" width="5" height="9" fill="#fff"/><rect x="-4" y="-36" width="6" height="17" rx="2" fill="#e63946"/><rect x="19" y="-36" width="6" height="17" rx="2" fill="#e63946"/>
+<circle cx="-1" cy="-17" r="3" fill="#ffd400"/><circle cx="22" cy="-17" r="3" fill="#ffd400"/><rect x="5" y="-54" width="11" height="16" rx="5" fill="#ffd400"/><rect x="8" y="-58" width="5" height="4" rx="1" fill="#ffd400"/>
+<circle cx="8.5" cy="-47" r="1.1" fill="#1f2a44"/><circle cx="12.5" cy="-47" r="1.1" fill="#1f2a44"/><path d="M8-43Q10.5-40.5 13-43" stroke="#1f2a44" fill="none" stroke-width="1.1"/>`;
+
+/* ---------- Арена (пересобирается длиннее, если робот уезжает дальше цели) ---------- */
+function buildArena(e) {
+  ext = e; K = 780 / ext;
+  const steps = [50, 100, 200, 500, 1000, 2000, 5000], st = steps.find(v => ext / v <= 12) || 5000;
+  const cols = ["#ff4d5e", "#ffc928", "#2f80ed", "#22b573", "#8a5cf6", "#ff8a3d"];
+  let s = `<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bfe6ff"/><stop offset="1" stop-color="#f3faff"/></linearGradient>
+    <pattern id="st" width="18" height="12" patternUnits="userSpaceOnUse"><circle cx="9" cy="6" r="4" fill="#6bb7f5"/></pattern></defs>
+    <rect width="900" height="240" fill="url(#sky)"/>
+    <g fill="#fff" opacity=".85"><ellipse cx="150" cy="40" rx="42" ry="13"/><ellipse cx="180" cy="32" rx="26" ry="12"/><ellipse cx="560" cy="55" rx="50" ry="14"/><ellipse cx="600" cy="46" rx="28" ry="12"/><ellipse cx="800" cy="30" rx="38" ry="11"/></g>`;
+  for (let i = 0; i < 14; i++) {                            // кирпичики LEGO на заднем плане
+    const w = 46 + (i * 17) % 34, h = 28 + (i * 23) % 46, x = i * 66 - 10, c = cols[i % 6];
+    s += `<g opacity=".5" fill="${c}"><rect x="${x}" y="${GY - h}" width="${w}" height="${h}" rx="3"/><rect x="${x + 8}" y="${GY - h - 5}" width="9" height="5"/><rect x="${x + w - 17}" y="${GY - h - 5}" width="9" height="5"/></g>`;
+  }
+  s += `<rect y="${GY}" width="900" height="40" fill="#2f80ed"/><rect y="${GY}" width="900" height="40" fill="url(#st)"/><rect y="${GY + 40}" width="900" height="8" fill="#1d5fb8"/>`;
+  for (let c = 0; c <= ext; c += st)
+    s += `<line x1="${X(c)}" x2="${X(c)}" y1="${GY}" y2="${GY + 40}" stroke="#fff" stroke-width="2" opacity=".7"/><text x="${X(c)}" y="${GY + 68}" font-size="12" font-weight="700" text-anchor="middle" fill="#3b4a6b">${c / 100} м</text>`;
+  s += `<g><rect x="${X(0) - 3}" y="${GY - 70}" width="6" height="70" fill="#22b573"/><rect x="${X(0) - 32}" y="${GY - 88}" width="64" height="20" rx="5" fill="#22b573"/><text x="${X(0)}" y="${GY - 73}" font-size="12" font-weight="700" text-anchor="middle" fill="#fff">СТАРТ</text></g>`;
+  s += `<line x1="${X(P.target)}" x2="${X(P.target)}" y1="${GY - 95}" y2="${GY + 40}" stroke="#ff4d5e" stroke-width="3" stroke-dasharray="6 4"/><rect x="${X(P.target) - 58}" y="${GY - 118}" width="116" height="22" rx="6" fill="#ff4d5e"/><text x="${X(P.target)}" y="${GY - 102}" font-size="12" font-weight="700" text-anchor="middle" fill="#fff">ЧЕЛОВЕК · ${P.target / 100} м</text>`;
+  s += `<g id="hum"><g id="humb">${MINI}</g></g>`;
+  s += `<g id="rob"><g transform="scale(${K})"><rect x="-18" y="-9" width="6" height="5" rx="1" fill="#25c4ea"/><rect x="-14" y="-13" width="14" height="9" rx="1.5" fill="#ffd400"/><rect x="-14" y="-17" width="14" height="4" rx="1" fill="#fff" stroke="#ccd"/><rect x="-18" y="-6" width="20" height="1.6" fill="#20232b"/><rect x="0" y="-9" width="${P.bump}" height="6" fill="#20232b"/><rect x="0" y="-4" width="${P.bump}" height="2" fill="#fff"/><circle cx="0" cy="-2.5" r="2.5" fill="#25c4ea" stroke="#20232b" stroke-width=".6"/></g><path d="M0-48l-7-12h14z" fill="#2f80ed"/></g>`;
+  s += `<text id="boom" x="0" y="${GY - 70}" font-size="40" text-anchor="middle" style="opacity:0;transition:opacity .6s">💥</text>`;
+  $("arena").innerHTML = s;
+}
+
+/* ---------- Крупный план робота (как на фото: белый хаб, жёлтый корпус, голубые колёса, чёрная балка) ---------- */
+(function buildClose() {
+  const bp = Math.min(P.bump * 8, 230);
+  const wheel = `<circle r="20" fill="#25c4ea"/><circle r="14" fill="#262a33"/><path d="M-14 0H14M0-14V14" stroke="#555" stroke-width="3"/><ellipse cy="-6" rx="3.5" ry="8" fill="#fff"/><circle r="3" fill="#ffd400"/>`;
+  let holes = ""; for (let x = 36; x < 170; x += 14) holes += `<circle cx="${x}" cy="112" r="2.6" fill="#666"/>`;
+  $("close").innerHTML = `<rect x="0" y="140" width="420" height="50" fill="#2f80ed"/><rect y="140" width="420" height="50" fill="url(#st)"/>
+    <g id="w2" opacity=".55">${wheel}</g>
+    <rect x="22" y="96" width="46" height="26" rx="5" fill="#25c4ea"/><rect x="50" y="80" width="100" height="40" rx="7" fill="#ffd400"/>
+    <rect x="118" y="92" width="50" height="30" rx="5" fill="#f4f4f4" stroke="#d5d9e6"/><circle cx="148" cy="98" r="6" fill="#20232b"/>
+    <rect x="26" y="106" width="146" height="12" rx="3" fill="#20232b"/>${holes}
+    <rect x="44" y="58" width="112" height="26" rx="6" fill="#fff" stroke="#d5d9e6"/><circle cx="72" cy="71" r="7" fill="none" stroke="#ffc928" stroke-width="2"/><circle cx="140" cy="71" r="4" fill="none" stroke="#ffc928" stroke-width="2"/>
+    <path d="M60 58C40 14 110 14 122 58" stroke="#cfd6e6" stroke-width="5" fill="none" stroke-linecap="round"/>
+    <rect x="170" y="98" width="${bp}" height="30" rx="4" fill="#20232b"/><rect x="170" y="118" width="${bp}" height="10" fill="#f4f4f4"/><rect x="${170 + bp - 10}" y="104" width="6" height="8" fill="#888"/>
+    <g id="w1">${wheel}</g>`;
+})();
+
+/* pos = положение оси в оборотах, hum = положение человека (см), q = ход полёта человека 0..1 */
+function render(pos, hum, q) {
+  const a = pos * 360;
+  $("rob").setAttribute("transform", `translate(${X(pos * C)},${GY})`);
+  $("w1").setAttribute("transform", `translate(170 120) rotate(${a})`);
+  $("w2").setAttribute("transform", `translate(184 108) rotate(${a})`);
+  $("hum").setAttribute("transform", `translate(${X(hum) + 1},${GY})`);
+  const u = Math.min(1, q / 0.7);                         // полёт: взлёт, кувырок, падение
+  $("humb").setAttribute("transform", `translate(0 ${(-80 * Math.sin(Math.PI * u) + 23 * u).toFixed(1)}) rotate(${(-450 * u).toFixed(1)} 10 -28)`);
+  $("cRot").textContent = f(pos); $("cDist").textContent = f(pos * C) + " см";
+}
+
+/* ---------- Конструктор блоков ---------- */
+function drawStack() {
+  $("stack").innerHTML = prog.map((b, i) => `<div class="blk ${b.t}">${b.t === "f" ? "Вперёд на" : "Назад на"}
+    <input type="number" min="0" step="any" inputmode="decimal" value="${b.n}" data-i="${i}" aria-label="Число оборотов"> об.
+    <span class="ctl"><button data-a="up" data-i="${i}" aria-label="Вверх">▲</button><button data-a="dn" data-i="${i}" aria-label="Вниз">▼</button><button data-a="del" data-i="${i}" aria-label="Удалить">✕</button></span></div>`).join("");
+}
+document.querySelectorAll("[data-add]").forEach(b => b.onclick = () => { if (running) return; prog.push({ t: b.dataset.add, n: "" }); drawStack(); setMsg(""); });
+$("stack").addEventListener("input", e => { if (e.target.dataset.i !== undefined) prog[+e.target.dataset.i].n = e.target.value; });
+$("stack").addEventListener("click", e => {
+  const a = e.target.dataset.a, i = +e.target.dataset.i; if (!a) return;
+  if (a === "del") prog.splice(i, 1);
+  if (a === "up" && i > 0) [prog[i - 1], prog[i]] = [prog[i], prog[i - 1]];
+  if (a === "dn" && i < prog.length - 1) [prog[i + 1], prog[i]] = [prog[i], prog[i + 1]];
+  drawStack();
+});
+function setMsg(t) { $("msg").textContent = t; }
+
+/* ---------- Подготовка движения (детерминированно: путь оси = обороты × C) ---------- */
+function plan() {
+  if (!prog.length) { setMsg("Добавь в программу хотя бы один блок."); return null; }
+  let pos = 0, maxFront = P.bump; const segs = [];
+  for (let i = 0; i < prog.length; i++) {
+    const n = parseFloat(prog[i].n);
+    if (!isFinite(n) || n < 0 || n > MAXN) { setMsg(`В блоке ${i + 1} введи число оборотов от 0 до ${MAXN}.`); return null; }
+    const raw = prog[i].t === "f" ? pos + n : pos - n, to = Math.max(0, raw);
+    segs.push({ from: pos, to, n, clamp: raw < 0 }); pos = to;
+    maxFront = Math.max(maxFront, to * C + P.bump);
+  }
+  return { segs, pos, maxFront };
+}
+function run() {
+  if (running) return;
+  const pl = plan(); if (!pl) return;
+  setMsg(""); $("calcP").classList.add("hide");
+  const segs = pl.segs.filter(s => s.from !== s.to).map(s => ({ ...s, dur: Math.min(4000, Math.max(600, Math.abs(s.to - s.from) * 110)) }));
+  const total = segs.reduce((a, s) => a + s.dur, 0);
+  buildArena(Math.max(P.target, pl.maxFront)); render(0, P.target, 0);
+  running = true; $("run").disabled = true; $("ws").classList.add("run");
+  let t0 = null, tImp = null, runMax = P.bump;
+  const step = t => {
+    if (t0 === null) t0 = t;
+    const el = Math.min(t - t0, total); let acc = 0, pos = 0;
+    for (const s of segs) {
+      if (el <= acc + s.dur) { const u = (el - acc) / s.dur, e = u < .5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2; pos = s.from + (s.to - s.from) * e; break; }
+      acc += s.dur; pos = s.to;
+    }
+    const front = pos * C + P.bump; runMax = Math.max(runMax, front);
+    let q = 0;
+    if (runMax >= P.target) { if (tImp === null) { tImp = t; boom(); } q = Math.min(1, (t - tImp) / 1000); }   // удар: человека сбивает
+    render(pos, Math.max(P.target, runMax), q);
+    if (t - t0 < total || (tImp !== null && q < 1)) { raf = requestAnimationFrame(step); return; }
+    const hit = pl.maxFront >= P.target;
+    render(pl.pos, Math.max(P.target, pl.maxFront), hit ? 1 : 0);
+    running = false; $("run").disabled = false; $("ws").classList.remove("run"); buildCalc(pl, hit);
+  };
+  raf = requestAnimationFrame(step);
+}
+function boom() {
+  const b = $("boom"); b.setAttribute("x", X(P.target) + 10); b.style.opacity = 1;
+  setTimeout(() => { b.style.opacity = 0; }, 600);
+  $("arena").classList.add("shake"); setTimeout(() => $("arena").classList.remove("shake"), 450);
+}
+
+/* ---------- Расчёт (виден только по кнопке) ---------- */
+function buildCalc(pl, hit) {
+  const front = pl.pos * C + P.bump, gap = P.target - front, pushed = Math.max(0, pl.maxFront - P.target);
+  const [cls, txt] = hit ? ["bad", "💥 Столкновение! Робот сбил человека."] : gap > 50 ? ["warn", "Робот остановился слишком рано."] : ["ok", "✅ Получилось! Робот остановился перед человеком."];
+  const rows = pl.segs.map((s, i) => `<div class="step">Блок ${i + 1}: ${prog[i].t === "f" ? "вперёд" : "назад"} ${f(s.n)} об. → ${f(s.n)} × ${f(C)} ≈ <b>${f(s.n * C)} см</b>${s.clamp ? " (дальше стартовой линии ехать нельзя)" : ""}</div>`).join("");
+  const tail = hit
+    ? `<div class="step">Дальше всего вперёд доехал перед робота: <b>${f(pl.maxFront)} см</b>. Человек стоял на ${P.target} см, значит его отбросило на ${f(pl.maxFront)} − ${P.target} = <b>${f(pushed)} см</b> (${f(pushed / 100)} м).</div>`
+    : `<div class="step">До человека: ${P.target} − ${f(front)} = <b>${f(gap)} см</b></div>`;
+  $("calc").innerHTML = `<div class="res ${cls}">${txt}</div>
+    <div class="step">Диаметр колеса d = ${P.d} см</div>
+    <div class="step">C = π × d = π × ${P.d} ≈ <b>${f(C)} см</b></div>${rows}
+    <div class="step">Итог: ось сдвинулась на ${f(pl.pos)} × ${f(C)} ≈ <b>${f(pl.pos * C)} см</b></div>
+    <div class="step">Перед робота = ${f(pl.pos * C)} + ${P.bump} = <b>${f(front)} см</b></div>${tail}`;
+}
+function reset() {
+  cancelAnimationFrame(raf); running = false; $("run").disabled = false; $("ws").classList.remove("run");
+  buildArena(P.target); render(0, P.target, 0); setMsg(""); $("calcP").classList.add("hide"); $("calc").innerHTML = "";
+}
+$("run").onclick = run; $("reset").onclick = reset;
+$("clr").onclick = () => { if (!running) { prog = []; drawStack(); reset(); } };
+$("showCalc").onclick = () => {
+  if (!$("calc").innerHTML) { setMsg("Сначала запусти программу."); return; }
+  $("calcP").classList.toggle("hide");
+};
+buildArena(P.target); render(0, P.target, 0); drawStack();
+</script>
+</body>
+</html>
