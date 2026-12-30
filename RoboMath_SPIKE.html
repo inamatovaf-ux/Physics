@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>RoboMath – Робот-спасатель</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#eef1f6;color:#3d4656;font:14px/1.4 "Segoe UI",Roboto,system-ui,sans-serif;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+header{background:#0090f5;color:#fff;padding:9px 16px;display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center}
+h1{margin:0;font-size:1.15rem}.badge{background:#fff;color:#5a4300;border-radius:99px;padding:2px 12px;font-size:.78rem;font-weight:700}
+main{max-width:1240px;margin:0 auto;padding:10px}
+.card{background:#fff;border:1px solid #dde2ea;border-radius:12px;padding:8px}
+.top{display:grid;grid-template-columns:2.3fr 1fr;gap:10px;margin-bottom:10px}
+svg{display:block;width:100%;height:auto}#arena,#close{border-radius:8px}
+.shake{animation:sh .4s}@keyframes sh{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.cnt{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px;text-align:center}
+.cnt div{background:#f1f5fb;border-radius:8px;padding:3px}.cnt b{display:block;color:#0090f5;font-size:1rem;white-space:nowrap}.cnt small{color:#77808f;font-size:.72rem}
+.ide{display:grid;grid-template-columns:90px 390px 1fr;height:560px;background:#fff;border:1px solid #dde2ea;border-radius:12px;overflow:hidden}
+.rail{border-right:1px solid #e6e9ef;overflow:auto;padding:6px 0}
+.rail button{display:flex;flex-direction:column;align-items:center;gap:3px;width:100%;border:0;background:none;padding:8px 0;cursor:pointer;font:700 8.5px/1.2 inherit;font-family:inherit;text-transform:uppercase;color:#6b7383}
+.rail i{width:24px;height:24px;border-radius:50%}.rail button.on{background:#eef1f6}
+#pal{overflow:auto;padding:0 12px 40px;border-right:1px solid #e6e9ef;position:relative}
+#pal h3{margin:14px 0 4px;font-size:1.15rem;color:#8a92a0}
+.work{position:relative;min-width:0;background:#f9fafc}
+#canvas{position:absolute;inset:0;overflow:auto;padding:56px 16px 90px}
+#script{transform-origin:0 0;width:max-content}
+.tools{position:absolute;left:10px;bottom:10px;display:flex;gap:6px}
+.go{position:absolute;right:12px;bottom:10px;display:flex;gap:8px}
+.tools button,.go button{width:36px;height:36px;border-radius:50%;border:1px solid #cfd5df;background:#fff;color:#4a5263;font-size:17px;cursor:pointer}
+.go button{width:52px;height:52px;border:0;color:#fff;font-size:20px;box-shadow:0 3px 8px #0003}
+#run{background:#0fbd6c}#stop{background:#ff4d5e}
+.anim{position:absolute;top:10px;right:12px;font-size:.8rem;color:#6b7383}
+#msg{position:absolute;top:10px;left:12px;right:150px;font-weight:700;color:#d6293a}
+button:disabled{opacity:.45;cursor:default}
+
+.blk{--c:#0090f5;--d:#0074c7;position:relative;display:flex;align-items:center;gap:6px;min-height:44px;width:max-content;padding:6px 10px;margin:0 0 2px;background:var(--c);border:1px solid var(--d);border-radius:6px;color:#fff;font-weight:600;font-size:13px;white-space:nowrap;cursor:grab;user-select:none;-webkit-user-select:none}
+.blk:after{content:"";position:absolute;left:16px;bottom:-6px;width:24px;height:6px;background:var(--c);border:solid var(--d);border-width:0 1px 1px;border-radius:0 0 7px 7px;z-index:2}
+.motor{--c:#0090f5;--d:#0074c7}.move{--c:#ff4ccd;--d:#d92fab}.light{--c:#9b59f6;--d:#7d3dd8}.sound{--c:#cf63e0;--d:#ac45bd}
+.event{--c:#ffc400;--d:#d9a000}.control{--c:#ffab19;--d:#d68a00}
+.hat{border-radius:24px 24px 6px 6px;padding:12px 22px 6px 12px;cursor:default}
+.ico{width:24px;height:24px;border-radius:50%;background:#fff;flex:none;position:relative}
+.ico:after{content:"";position:absolute;left:10px;top:10px;width:4px;height:4px;border-radius:50%;background:var(--c);box-shadow:0 -7px var(--c),0 7px var(--c),7px 0 var(--c),-7px 0 var(--c)}
+.blk select,.blk input{font:600 13px inherit;font-family:inherit;border:1px solid var(--d);height:28px;outline:0}
+.blk select{background:var(--d);color:#fff;border-radius:6px;padding:0 3px;cursor:pointer}
+.blk select option{background:#fff;color:#222}
+.blk input{width:52px;text-align:center;border-radius:14px;background:#fff;color:#3d4656}
+.blk input:focus{border-color:#1f2a44}
+.blk.c{display:block;padding:0;background:none;border:0}.blk.c:after{display:none}
+.c>.head,.c>.foot{display:flex;align-items:center;gap:6px;background:var(--c);border:1px solid var(--d);padding:6px 12px;min-height:40px}
+.c>.head{border-radius:6px 6px 6px 0}.c>.foot{min-height:22px;border-radius:0 6px 6px 6px;min-width:150px}
+.c>.body{border-left:16px solid var(--c);min-height:30px;padding:2px 0}
+.active{filter:brightness(1.12);box-shadow:0 0 0 3px #ffe04a}
+#pal .blk{margin:0 0 12px;touch-action:pan-y;zoom:.9}#script .blk{touch-action:none}
+#pal .c>.body{min-height:14px}
+.ghost{position:fixed;z-index:99;pointer-events:none;opacity:.85}
+.drop{height:7px;width:140px;background:#1f2a4455;border-radius:4px;margin:2px 0 4px}
+.run #script{pointer-events:none}
+
+#calcP{margin-top:10px}.hide{display:none}
+.row{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.row button{font:600 14px inherit;font-family:inherit;border:1px solid #cfd5df;background:#fff;border-radius:8px;padding:8px 14px;cursor:pointer;color:#3d4656}
+.res{border-radius:8px;padding:9px 12px;font-weight:700;margin-bottom:6px}
+.ok{background:#d9f7e8;color:#0b6b3f}.warn{background:#fff1cc;color:#6b4a00}.bad{background:#ffdfe2;color:#a3162a}
+.step{background:#f1f5fb;border-radius:8px;padding:6px 10px;margin:5px 0}
+@media(max-width:900px){.top{grid-template-columns:1fr}.ide{grid-template-columns:82px 1fr;grid-template-rows:300px 480px;height:auto}.work{grid-column:1/-1;border-top:1px solid #e6e9ef}}
+</style>
+</head>
+<body>
+<header><h1>RoboMath · Робот-спасатель</h1><span class="badge">Симуляция, а не программа для настоящего робота</span></header>
+<main>
+<div class="top">
+  <section class="card"><svg id="arena" viewBox="0 0 900 240" role="img" aria-label="Трасса от старта до человека"></svg>
+    <div style="color:#77808f;margin-top:6px">Какие размеры нужны для расчёта? Реши сам и спроси учителя.</div></section>
+  <section class="card"><svg id="close" viewBox="0 0 420 190" role="img" aria-label="Робот крупным планом"></svg>
+    <div class="cnt">
+      <div><b id="cRot">0,00</b><small>обороты колеса</small></div><div><b id="cDist">0,00 см</b><small>пройденный путь</small></div>
+    </div></section>
+</div>
+<div class="ide" id="ide">
+  <nav class="rail" id="rail"></nav>
+  <div id="pal"></div>
+  <div class="work">
+    <div id="canvas"><div id="script"><div class="blk event hat">▶ когда запускается программа</div><div class="stack" id="root"></div></div></div>
+    <div id="msg" role="status" aria-live="polite"></div>
+    <label class="anim">Анимация <select id="rate"><option value="1">×1</option><option value="5" selected>×5</option><option value="20">×20</option></select></label>
+    <div class="tools"><button id="zo" title="Уменьшить">−</button><button id="zi" title="Увеличить">+</button><button id="undo" title="Отменить">↶</button><button id="redo" title="Вернуть">↷</button></div>
+    <div class="go"><button id="run" title="Пуск">▶</button><button id="stop" title="Стоп">■</button></div>
+  </div>
+</div>
+<div class="row"><button id="reset">↺ Робота на старт</button><button id="clr">🗑 Очистить программу</button><button id="showCalc">🧮 Показать расчёт</button></div>
+<section class="card hide" id="calcP"><div id="calc"></div></section>
+</main>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const f = x => x.toFixed(2).replace(".", ",");
+const P = { d: 5, bump: 12, target: 1000 };             // см (фиксировано)
+const C = Math.PI * P.d, GY = 170, X0 = 60;
+const RPS = 2;                                          // в симуляции: 100% скорости = 2 оборота в секунду
+let K = 0, ext = P.target;
+const X = c => X0 + c * K;
+
+/* ---------- Минифигурка (человечек) ---------- */
+const MINI = `<rect x="3" y="-14" width="7" height="14" fill="#2f5fa8"/><rect x="11" y="-14" width="7" height="14" fill="#2f5fa8"/><rect x="2" y="-18" width="17" height="6" rx="1" fill="#2f5fa8"/>
+<rect x="1" y="-37" width="19" height="20" rx="2" fill="#e63946"/><rect x="8" y="-34" width="5" height="9" fill="#fff"/><rect x="-4" y="-36" width="6" height="17" rx="2" fill="#e63946"/><rect x="19" y="-36" width="6" height="17" rx="2" fill="#e63946"/>
+<circle cx="-1" cy="-17" r="3" fill="#ffd400"/><circle cx="22" cy="-17" r="3" fill="#ffd400"/><rect x="5" y="-54" width="11" height="16" rx="5" fill="#ffd400"/><rect x="8" y="-58" width="5" height="4" rx="1" fill="#ffd400"/>
+<circle cx="8.5" cy="-47" r="1.1" fill="#1f2a44"/><circle cx="12.5" cy="-47" r="1.1" fill="#1f2a44"/><path d="M8-43Q10.5-40.5 13-43" stroke="#1f2a44" fill="none" stroke-width="1.1"/>`;
+
+/* ---------- Арена (пересобирается длиннее, если робот уезжает дальше цели) ---------- */
+function buildArena(e) {
+  ext = e; K = 780 / ext;
+  const steps = [50, 100, 200, 500, 1000, 2000, 5000], st = steps.find(v => ext / v <= 12) || 5000;
+  const cols = ["#ff4d5e", "#ffc928", "#2f80ed", "#22b573", "#8a5cf6", "#ff8a3d"];
+  let s = `<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bfe6ff"/><stop offset="1" stop-color="#f3faff"/></linearGradient>
+    <pattern id="st" width="18" height="12" patternUnits="userSpaceOnUse"><circle cx="9" cy="6" r="4" fill="#6bb7f5"/></pattern></defs>
+    <rect width="900" height="240" fill="url(#sky)"/>
+    <g fill="#fff" opacity=".85"><ellipse cx="150" cy="40" rx="42" ry="13"/><ellipse cx="180" cy="32" rx="26" ry="12"/><ellipse cx="560" cy="55" rx="50" ry="14"/><ellipse cx="600" cy="46" rx="28" ry="12"/><ellipse cx="800" cy="30" rx="38" ry="11"/></g>`;
+  for (let i = 0; i < 14; i++) {                            // кирпичики LEGO на заднем плане
+    const w = 46 + (i * 17) % 34, h = 28 + (i * 23) % 46, x = i * 66 - 10, c = cols[i % 6];
+    s += `<g opacity=".5" fill="${c}"><rect x="${x}" y="${GY - h}" width="${w}" height="${h}" rx="3"/><rect x="${x + 8}" y="${GY - h - 5}" width="9" height="5"/><rect x="${x + w - 17}" y="${GY - h - 5}" width="9" height="5"/></g>`;
+  }
+  s += `<rect y="${GY}" width="900" height="40" fill="#2f80ed"/><rect y="${GY}" width="900" height="40" fill="url(#st)"/><rect y="${GY + 40}" width="900" height="8" fill="#1d5fb8"/>`;
+  for (let c = 0; c <= ext; c += st)
+    s += `<line x1="${X(c)}" x2="${X(c)}" y1="${GY}" y2="${GY + 40}" stroke="#fff" stroke-width="2" opacity=".7"/><text x="${X(c)}" y="${GY + 68}" font-size="12" font-weight="700" text-anchor="middle" fill="#3b4a6b">${c / 100} м</text>`;
+  s += `<g><rect x="${X(0) - 3}" y="${GY - 70}" width="6" height="70" fill="#22b573"/><rect x="${X(0) - 32}" y="${GY - 88}" width="64" height="20" rx="5" fill="#22b573"/><text x="${X(0)}" y="${GY - 73}" font-size="12" font-weight="700" text-anchor="middle" fill="#fff">СТАРТ</text></g>`;
+  s += `<line x1="${X(P.target)}" x2="${X(P.target)}" y1="${GY - 95}" y2="${GY + 40}" stroke="#ff4d5e" stroke-width="3" stroke-dasharray="6 4"/><rect x="${X(P.target) - 58}" y="${GY - 118}" width="116" height="22" rx="6" fill="#ff4d5e"/><text x="${X(P.target)}" y="${GY - 102}" font-size="12" font-weight="700" text-anchor="middle" fill="#fff">ЧЕЛОВЕК · ${P.target / 100} м</text>`;
+  s += `<g id="hum"><g id="humb">${MINI}</g></g>`;
+  s += `<g id="rob"><g transform="scale(${K})"><rect x="-18" y="-9" width="6" height="5" rx="1" fill="#25c4ea"/><rect x="-14" y="-13" width="14" height="9" rx="1.5" fill="#ffd400"/><rect x="-14" y="-17" width="14" height="4" rx="1" fill="#fff" stroke="#ccd"/><rect x="-18" y="-6" width="20" height="1.6" fill="#20232b"/><rect x="0" y="-9" width="${P.bump}" height="6" fill="#20232b"/><rect x="0" y="-4" width="${P.bump}" height="2" fill="#fff"/><circle cx="0" cy="-2.5" r="2.5" fill="#25c4ea" stroke="#20232b" stroke-width=".6"/></g><path d="M0-48l-7-12h14z" fill="#2f80ed"/></g>`;
+  s += `<text id="boom" x="0" y="${GY - 70}" font-size="40" text-anchor="middle" style="opacity:0;transition:opacity .6s">💥</text>`;
+  $("arena").innerHTML = s;
+}
+
+/* ---------- Крупный план робота (как на фото: белый хаб, жёлтый корпус, голубые колёса, чёрная балка) ---------- */
+(function buildClose() {
+  const bp = Math.min(P.bump * 8, 230);
+  const wheel = `<circle r="20" fill="#25c4ea"/><circle r="14" fill="#262a33"/><path d="M-14 0H14M0-14V14" stroke="#555" stroke-width="3"/><ellipse cy="-6" rx="3.5" ry="8" fill="#fff"/><circle r="3" fill="#ffd400"/>`;
+  let holes = ""; for (let x = 36; x < 170; x += 14) holes += `<circle cx="${x}" cy="112" r="2.6" fill="#666"/>`;
+  $("close").innerHTML = `<rect x="0" y="140" width="420" height="50" fill="#2f80ed"/><rect y="140" width="420" height="50" fill="url(#st)"/>
+    <g id="w2" opacity=".55">${wheel}</g>
+    <rect x="22" y="96" width="46" height="26" rx="5" fill="#25c4ea"/><rect x="50" y="80" width="100" height="40" rx="7" fill="#ffd400"/>
+    <rect x="118" y="92" width="50" height="30" rx="5" fill="#f4f4f4" stroke="#d5d9e6"/><circle cx="148" cy="98" r="6" fill="#20232b"/>
+    <rect x="26" y="106" width="146" height="12" rx="3" fill="#20232b"/>${holes}
+    <rect x="44" y="58" width="112" height="26" rx="6" fill="#fff" stroke="#d5d9e6"/><circle cx="72" cy="71" r="7" fill="none" stroke="#ffc928" stroke-width="2"/><circle cx="140" cy="71" r="4" fill="none" stroke="#ffc928" stroke-width="2"/>
+    <path d="M60 58C40 14 110 14 122 58" stroke="#cfd6e6" stroke-width="5" fill="none" stroke-linecap="round"/>
+    <rect x="170" y="98" width="${bp}" height="30" rx="4" fill="#20232b"/><rect x="170" y="118" width="${bp}" height="10" fill="#f4f4f4"/><rect x="${170 + bp - 10}" y="104" width="6" height="8" fill="#888"/>
+    <g id="w1">${wheel}</g>`;
+})();
+
+
+/* ---------- Описание блоков: {поле} в тексте, значения по умолчанию ---------- */
+const PORT=["A+B","A","B"], DIR=[["cw","↻"],["ccw","↺"]], FB=[["f","↑ вперёд"],["b","↓ назад"]];
+const UNIT=[["rot","обороты"],["deg","градусы"],["sec","секунды"]];
+const DEF={
+ run:  ["motor","{port} запустить {dir} на {n} {unit}",{port:"A+B",dir:"cw",n:1,unit:"rot"}],
+ goto: ["motor","{port} перейти {way} в положение {n}",{port:"A+B",way:"short",n:0}],
+ start:["motor","{port} запустить мотор {dir}",{port:"A+B",dir:"cw"}],
+ stopm:["motor","{port} остановить мотор",{port:"A+B"}],
+ speed:["motor","{port} задать скорость {n} %",{port:"A+B",n:75}],
+ mfor: ["move","переместить {fb} на {n} {unit}",{fb:"f",n:10,unit:"rot"}],
+ mgo:  ["move","начать движение {fb}",{fb:"f"}],
+ mstop:["move","остановить движение",{}],
+ mspd: ["move","задать скорость движения {n} %",{n:50}],
+ color:["light","задать цвет кнопки {col}",{col:"#22c55e"}],
+ matrix:["light","показать на матрице {pic}",{pic:"smile"}],
+ beep: ["sound","сигнал {note} на {n} сек.",{note:"523",n:0.3}],
+ wait: ["control","ждать {n} секунд",{n:1}],
+ rep:  ["control","повторить {n} раз",{n:3}]
+};
+const OPT={port:PORT,dir:DIR,fb:FB,unit:UNIT,
+ way:[["short","коротким путём"],["cw","по часовой ↻"],["ccw","против часовой ↺"]],
+ col:[["#22c55e","зелёный"],["#ff3b4e","красный"],["#2f80ed","синий"],["#ffd400","жёлтый"],["#ffffff","выкл."]],
+ pic:[["smile","улыбка"],["heart","сердце"],["arrow","стрелка"],["off","пусто"]],
+ note:[["262","низкий"],["523","средний"],["1047","высокий"]]};
+const CATS=[["motor","Моторы","#0090f5"],["move","Движение","#ff4ccd"],["light","Подсветка","#9b59f6"],["sound","Звук","#cf63e0"],["control","Управление","#ffab19"]];
+
+let prog=[], uid=1, zoom=1, undo=[], redo=[];
+const make=t=>({id:uid++,t,a:{...DEF[t][2]},kids:t==="rep"?[]:undefined});
+
+function blockEl(b,isPal){
+  const [cat,text]=DEF[b.t], el=document.createElement("div");
+  el.className="blk "+cat; el.dataset.id=b.id; el.dataset.t=b.t;
+  const inner=(cat==="motor"||cat==="move"?'<span class="ico"></span>':"")+text.split(/(\{\w+\})/).filter(s=>s.trim()).map(s=>{
+    const k=s[0]==="{"&&s.slice(1,-1); if(!k) return `<span>${s.trim()}</span>`;
+    if(k==="n") return `<input data-k="n" type="number" step="any" inputmode="decimal" value="${b.a.n}" aria-label="число">`;
+    return `<select data-k="${k}" aria-label="${k}">`+OPT[k].map(o=>{const [v,l]=Array.isArray(o)?o:[o,o];return `<option value="${v}"${v===b.a[k]?" selected":""}>${l}</option>`}).join("")+"</select>";
+  }).join("");
+  if(b.t==="rep"){
+    el.classList.add("c"); el.innerHTML=`<div class="head">${inner}</div><div class="body stack"></div><div class="foot"></div>`;
+    b.kids.forEach(k=>el.children[1].appendChild(blockEl(k)));
+  } else el.innerHTML=inner;
+  return el;
+}
+function find(id,list=prog){
+  for(let i=0;i<list.length;i++){ const b=list[i]; if(b.id===id) return {b,list,i}; if(b.kids){const r=find(id,b.kids); if(r) return r;} }
+}
+function draw(){ $("root").innerHTML=""; prog.forEach(b=>$("root").appendChild(blockEl(b))); $("undo").disabled=!undo.length; $("redo").disabled=!redo.length; save(); }
+const snap=()=>JSON.stringify(prog);
+function remember(s=snap()){ undo.push(s); if(undo.length>60) undo.shift(); redo=[]; }
+function save(){ try{localStorage.setItem("robomath-prog",snap())}catch(e){} }
+function load(){ try{ const p=JSON.parse(localStorage.getItem("robomath-prog")||"[]");
+  const fix=l=>l.filter(b=>DEF[b.t]).map(b=>({id:uid++,t:b.t,a:{...DEF[b.t][2],...b.a},kids:b.t==="rep"?fix(b.kids||[]):undefined})); prog=fix(p);}catch(e){prog=[]} }
+
+/* ---------- Палитра ---------- */
+CATS.forEach(([cat,name,col])=>{
+  const h=document.createElement("h3"); h.textContent=name; h.id="h-"+cat; $("pal").appendChild(h);
+  Object.keys(DEF).filter(t=>DEF[t][0]===cat).forEach(t=>{const el=blockEl(make(t),true); el.querySelectorAll("input,select").forEach(i=>{i.tabIndex=-1;i.style.pointerEvents="none"}); $("pal").appendChild(el);});
+  const r=document.createElement("button"); r.innerHTML=`<i style="background:${col}"></i>${name}`; r.dataset.cat=cat;
+  r.onclick=()=>{ $("pal").scrollTo({top:h.offsetTop-6,behavior:"smooth"}); document.querySelectorAll("#rail button").forEach(x=>x.classList.toggle("on",x===r)); };
+  $("rail").appendChild(r);
+});
+
+/* ---------- Перетаскивание (мышь и палец) ---------- */
+let drag=null;
+const marker=document.createElement("div"); marker.className="drop";
+document.addEventListener("pointerdown",e=>{
+  const el=e.target.closest(".blk");
+  if(!el||el.classList.contains("hat")||e.target.closest("input,select")||playing||e.button>0) return;
+  const r=el.getBoundingClientRect();
+  drag={el,pal:!!el.closest("#pal"),x:e.clientX,y:e.clientY,dx:e.clientX-r.left,dy:e.clientY-r.top,ghost:null};
+});
+document.addEventListener("pointermove",e=>{
+  if(!drag) return;
+  if(!drag.ghost){
+    if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<7) return;
+    drag.ghost=drag.el.cloneNode(true); drag.ghost.classList.add("ghost");
+    drag.el.querySelectorAll("select").forEach((s,i)=>drag.ghost.querySelectorAll("select")[i].value=s.value);
+    document.body.appendChild(drag.ghost); if(!drag.pal) drag.el.style.display="none";
+  }
+  e.preventDefault();
+  drag.ghost.style.left=e.clientX-drag.dx+"px"; drag.ghost.style.top=e.clientY-drag.dy+"px";
+  marker.remove();
+  const under=document.elementFromPoint(e.clientX,e.clientY);
+  if(!under||!under.closest("#canvas")) return;
+  const stack=(under.closest(".c")&&under.closest("#script .c").querySelector(":scope>.body"))||$("root");
+  const next=[...stack.children].find(c=>{ if(!c.dataset.id||c.style.display==="none") return false; const r=c.getBoundingClientRect(); return e.clientY<r.top+r.height/2; });
+  stack.insertBefore(marker,next||null);
+},{passive:false});
+function endDrag(e){
+  if(!drag) return; const d=drag; drag=null;
+  if(!d.ghost){ if(d.pal&&e.type==="pointerup"){ remember(); prog.push(make(d.el.dataset.t)); draw(); $("canvas").scrollTop=1e6; setMsg(""); } return; }
+  d.ghost.remove();
+  const under=document.elementFromPoint(e.clientX,e.clientY), before=snap();
+  let item=null;
+  if(marker.isConnected){
+    const par=marker.parentElement, ownId=+d.el.dataset.id;
+    const parId=par.id==="root"?null:+par.parentElement.dataset.id;
+    const nextEl=[...par.children].slice([...par.children].indexOf(marker)+1).find(c=>c.dataset.id&&+c.dataset.id!==ownId);
+    if(d.pal) item=make(d.el.dataset.t); else { const s=find(ownId); item=s.list.splice(s.i,1)[0]; }
+    const list=parId===null?prog:find(parId).b.kids;
+    const at=nextEl?list.findIndex(b=>b.id===+nextEl.dataset.id):list.length;
+    list.splice(at,0,item);
+  } else if(!d.pal&&under&&under.closest("#pal,#rail")){ const s=find(+d.el.dataset.id); s.list.splice(s.i,1); }   // утащили в палитру: удалить
+  marker.remove(); if(snap()!==before) remember(before); draw();
+}
+document.addEventListener("pointerup",endDrag); document.addEventListener("pointercancel",endDrag);
+let editStart=null;
+$("script").addEventListener("focusin",()=>editStart=snap());
+function edit(e){ const k=e.target.dataset.k; if(!k) return; find(+e.target.closest(".blk").dataset.id).b.a[k]=e.target.value; save(); }
+$("script").addEventListener("input",edit);
+$("script").addEventListener("change",e=>{ edit(e); if(editStart&&editStart!==snap()){remember(editStart); editStart=snap(); $("undo").disabled=false; $("redo").disabled=true;} });
+
+/* ---------- Программа -> отрезки движения {t: сек, a,b: обороты/с} ---------- */
+function compile(){
+  if(!prog.length) throw "Добавь в программу хотя бы один блок.";
+  const segs=[], rows=[], spd={A:75,B:75}, on={A:0,B:0}, ang={A:0,B:0}; let mspd=50, time=0, steps=0;
+  const ports=p=>p==="A+B"?["A","B"]:[p];
+  const num=(b,min,max,what)=>{const n=parseFloat(b.a.n); if(!isFinite(n)||n<min||n>max) throw `Блок «${what}»: введи число от ${min} до ${max}.`; return n;};
+  function seg(t,va,vb,id,fx){
+    if(t<=0&&!fx) return;
+    segs.push({t,a:va,b:vb,id,fx,spd:Math.round(Math.max(Math.abs(va),Math.abs(vb))/RPS*100)});
+    ang.A+=va*t*360; ang.B+=vb*t*360; time+=t; if(time>600) throw "Программа длится больше 10 минут. Уменьши числа.";
+  }
+  // моторы ms крутятся: v[m] оборотов/с в течение t; остальные сохраняют своё состояние
+  const drive=(ms,v,t,id)=>seg(t,ms.includes("A")?v.A:on.A,ms.includes("B")?v.B:on.B,id);
+  (function walk(list){ for(const b of list){
+    if(++steps>500) throw "Слишком много повторов.";
+    const a=b.a, ms=a.port?ports(a.port):["A","B"], id=b.id;
+    if(b.t==="run"||b.t==="mfor"){
+      const move=b.t==="mfor", n=num(b,0,a.unit==="deg"?108000:a.unit==="sec"?600:300,move?"переместить":"запустить на");
+      const sign=(move?a.fb==="f":a.dir==="cw")?1:-1;
+      const pct=move?mspd:spd[ms[0]], w=Math.abs(pct)/100*RPS;
+      const rot=a.unit==="rot"?n:a.unit==="deg"?n/360:w*n;
+      if(w===0){ if(a.unit==="sec") drive(ms,{A:0,B:0},n,id); continue; }
+      const s=sign*Math.sign(pct); ms.forEach(m=>on[m]=0);
+      drive(ms,{A:s*w,B:s*w},rot/w,id); ms.forEach(m=>on[m]=0);
+      const how=a.unit==="rot"?`${f(n)} об.`:a.unit==="deg"?`${f(n)}° ÷ 360 = ${f(rot)} об.`:`${f(n)} с × ${f(w)} об/с = ${f(rot)} об.`;
+      rows.push({id,name:move?"Переместить":a.port,how,rot:s*rot,half:ms.length<2});
+    } else if(b.t==="goto"){
+      const target=((num(b,0,359,"перейти в положение")%360)+360)%360;
+      for(const m of ms){ const cw=((target-ang[m])%360+360)%360, ccw=cw-360;
+        let d=a.way==="cw"?cw:a.way==="ccw"?(cw?ccw:0):(cw<=180?cw:ccw); if(Math.abs(d)<.01||Math.abs(d)>359.99) d=0; on[m]=0; b["d"+m]=d; }
+      const w=Math.abs(spd[ms[0]])/100*RPS; if(!w) continue;
+      const t={A:Math.abs(b.dA||0)/360/w,B:Math.abs(b.dB||0)/360/w};
+      const first=Math.min(...ms.map(m=>t[m])), last=Math.max(...ms.map(m=>t[m]));
+      const v=(rest)=>({A:ms.includes("A")&&t.A>rest?Math.sign(b.dA)*w:0,B:ms.includes("B")&&t.B>rest?Math.sign(b.dB)*w:0});
+      drive(ms,v(0),first,id); drive(ms,v(first),last-first,id);
+      ms.forEach(m=>{ if(b["d"+m]) rows.push({id,name:m+" в положение "+target+"°",how:`поворот на ${f(Math.abs(b["d"+m])/360)} об.`,rot:b["d"+m]/360,half:true,pair:ms.length>1}); delete b["d"+m]; });
+    } else if(b.t==="start"){ ms.forEach(m=>on[m]=(a.dir==="cw"?1:-1)*spd[m]/100*RPS); }
+    else if(b.t==="mgo"){ ms.forEach(m=>on[m]=(a.fb==="f"?1:-1)*mspd/100*RPS); }
+    else if(b.t==="stopm"||b.t==="mstop"){ ms.forEach(m=>on[m]=0); }
+    else if(b.t==="speed"){ const n=num(b,-100,100,"задать скорость"); ms.forEach(m=>{ if(on[m]) on[m]=Math.sign(on[m]*(spd[m]||1))*n/100*RPS; spd[m]=n; }); }
+    else if(b.t==="mspd"){ mspd=num(b,-100,100,"скорость движения"); }
+    else if(b.t==="color"||b.t==="matrix"){ seg(0,on.A,on.B,id,{[b.t]:a.col||a.pic}); }
+    else if(b.t==="beep"||b.t==="wait"){
+      const n=num(b,0,600,b.t==="beep"?"сигнал":"ждать");
+      if(b.t==="beep") seg(0,on.A,on.B,id,{beep:[+a.note,Math.min(n,5)]});
+      const va=on.A,vb=on.B; seg(n,va,vb,id);
+      if((va||vb)&&n) rows.push({id,name:"Пока ждём, моторы крутятся",how:`${f(n)} с`,rot:(va+vb)/2*n});
+    } else if(b.t==="rep"){ const n=Math.floor(num(b,0,100,"повторить")); for(let i=0;i<n;i++) walk(b.kids); }
+  }})(prog);
+  return {segs,rows,time,running:!!(on.A||on.B)};
+}
+
+/* ---------- Отрисовка ---------- */
+function render(S,q){
+  const rot=S.x/C;
+  $("rob").setAttribute("transform",`translate(${X(S.x)},${GY})`);
+  $("w1").setAttribute("transform",`translate(170 120) rotate(${S.angA})`);
+  $("w2").setAttribute("transform",`translate(184 108) rotate(${S.angB})`);
+  $("hum").setAttribute("transform",`translate(${X(Math.max(P.target,S.max))+1},${GY})`);
+  const u=Math.min(1,q/0.7);
+  $("humb").setAttribute("transform",`translate(0 ${(-80*Math.sin(Math.PI*u)+23*u).toFixed(1)}) rotate(${(-450*u).toFixed(1)} 10 -28)`);
+  $("cRot").textContent=f(rot); $("cDist").textContent=f(S.x)+" см";
+}
+const PIC={smile:"101000111",heart:"101111010",arrow:"010111010",off:"000000000"};
+let audio=null;
+function effect(fx){
+  if(fx.color) $("led").setAttribute("fill",fx.color);
+  if(fx.matrix) [...$("mx").children].forEach((c,i)=>c.setAttribute("fill",PIC[fx.matrix][i]==="1"?"#ff3b4e":"#dfe4ee"));
+  if(fx.beep){ try{ audio=audio||new AudioContext(); const o=audio.createOscillator(),g=audio.createGain(); o.frequency.value=fx.beep[0]; g.gain.value=.08; o.connect(g).connect(audio.destination); o.start(); o.stop(audio.currentTime+fx.beep[1]); }catch(e){} }
+}
+function addExtras(){
+  $("close").insertAdjacentHTML("beforeend",`<circle id="led" cx="106" cy="71" r="7" fill="#fff" stroke="#8a92a0"/><rect x="186" y="34" width="50" height="50" rx="6" fill="#fff" stroke="#d5d9e6"/><g id="mx">${[0,1,2,3,4,5,6,7,8].map(i=>`<rect x="${191+i%3*14}" y="${39+Math.floor(i/3)*14}" width="12" height="12" rx="2" fill="#dfe4ee"/>`).join("")}</g>`);
+}
+
+/* ---------- Запуск ---------- */
+let raf=0, playing=false, last=null;
+const fresh=()=>({x:0,max:P.bump,angA:0,angB:0,spd:0,minHit:false});
+function advance(S,s,dt){
+  S.angA+=s.a*dt*360; S.angB+=s.b*dt*360;
+  const nx=S.x+(s.a+s.b)/2*C*dt; if(nx<-1e-6) S.clamp=true;
+  S.x=Math.max(0,nx); S.max=Math.max(S.max,S.x+P.bump); S.spd=s.spd;
+}
+function highlight(id){ document.querySelectorAll("#script .active").forEach(e=>e.classList.remove("active")); if(id) document.querySelector(`#script [data-id="${id}"]`)?.classList.add("active"); }
+function lock(v){ playing=v; $("run").disabled=v; $("ide").classList.toggle("run",v); }
+function run(){
+  if(playing) return;
+  let pl; try{ pl=compile(); }catch(e){ if(typeof e!=="string") throw e; setMsg(e); return; }
+  stop(); resetScene(); setMsg("");
+  const sim=fresh(); pl.segs.forEach(s=>advance(sim,s,s.t));
+  buildArena(Math.max(P.target,sim.max));
+  const S=fresh(); let i=0, into=0, prev=null, tImp=null;
+  lock(true); last={pl,S}; render(S,0);
+  const step=t=>{
+    if(prev===null) prev=t;
+    let dt=Math.min(.1,(t-prev)/1000)*+$("rate").value; prev=t;
+    while(i<pl.segs.length){
+      const s=pl.segs[i];
+      if(into===0){ highlight(s.id); if(s.fx) effect(s.fx); }
+      const d=Math.min(dt,s.t-into); advance(S,s,d); into+=d; dt-=d;
+      if(into>=s.t-1e-9){ i++; into=0; } else break;
+    }
+    let q=0;
+    if(S.max>=P.target){ if(tImp===null){tImp=t; boom();} q=Math.min(1,(t-tImp)/1000); }
+    if(i>=pl.segs.length) S.spd=0;
+    render(S,q);
+    if(i<pl.segs.length||(tImp!==null&&q<1)){ raf=requestAnimationFrame(step); return; }
+    finish();
+  };
+  raf=requestAnimationFrame(step);
+}
+function finish(){
+  lock(false); highlight(); buildCalc(last.pl,last.S);
+  const S=last.S;
+  setMsg(S.max>=P.target?"💥 Робот сбил человека!":last.pl.running?"Программа закончилась, моторы остановились. Добавь блок «ждать».":"");
+}
+function stop(){ cancelAnimationFrame(raf); if(playing){ lock(false); highlight(); last.S.spd=0; render(last.S,last.S.max>=P.target?1:0); buildCalc(last.pl,last.S,true); } }
+function boom(){
+  const b=$("boom"); b.setAttribute("x",X(P.target)+10); b.style.opacity=1;
+  setTimeout(()=>{b.style.opacity=0},600);
+  $("arena").classList.add("shake"); setTimeout(()=>$("arena").classList.remove("shake"),450);
+}
+
+/* ---------- Расчёт (виден только по кнопке) ---------- */
+function buildCalc(pl,S,stopped){
+  const front=S.x+P.bump, hit=S.max>=P.target, gap=P.target-front;
+  const [cls,txt]=hit?["bad","💥 Столкновение! Робот сбил человека."]:stopped?["warn","Программа остановлена кнопкой ■."]:gap>50?["warn","Робот остановился слишком рано."]:["ok","✅ Получилось! Робот остановился перед человеком."];
+  const list=stopped?[]:pl.rows;
+  const rows=list.slice(0,30).map((r,i)=>`<div class="step">${i+1}. ${r.name}${r.rot<0?" (назад)":""}: ${r.how} → ${f(Math.abs(r.rot))} × ${f(C)} ≈ <b>${f(Math.abs(r.rot)*C)} см</b>${r.half&&!r.pair?" · крутится один мотор: настоящий робот повернул бы, здесь он проезжает половину":""}</div>`).join("")+(list.length>30?`<div class="step">… и ещё ${list.length-30} действий</div>`:"");
+  $("calc").innerHTML=`<div class="res ${cls}">${txt}</div>
+    <div class="step">Диаметр колеса d = ${P.d} см, C = π × d ≈ <b>${f(C)} см</b>. Скорость 100% в симуляции = ${RPS} об/с.</div>${rows}
+    ${S.clamp?'<div class="step">Дальше стартовой линии назад ехать нельзя.</div>':""}
+    <div class="step">Путь от старта: <b>${f(S.x)} см</b> (${f(S.x/C)} об.) · время программы: ${f(pl.time)} с</div>
+    <div class="step">Перед робота = ${f(S.x)} + ${P.bump} = <b>${f(front)} см</b></div>
+    <div class="step">${hit?`Отбросило человека на ${f(S.max)} − ${P.target} = <b>${f(S.max-P.target)} см</b>`:`До человека: ${P.target} − ${f(front)} = <b>${f(gap)} см</b>`}</div>`;
+}
+function setMsg(t){ $("msg").textContent=t; }
+function resetScene(){
+  buildArena(P.target); render(fresh(),0); $("calc").innerHTML=""; $("calcP").classList.add("hide");
+  effect({color:"#ffffff"}); effect({matrix:"off"});
+}
+$("run").onclick=run; $("stop").onclick=stop;
+$("reset").onclick=()=>{ stop(); resetScene(); setMsg(""); };
+$("clr").onclick=()=>{ stop(); if(prog.length){ remember(); prog=[]; draw(); } resetScene(); setMsg(""); };
+$("showCalc").onclick=()=>{ if(!$("calc").innerHTML){ setMsg("Сначала запусти программу."); return; } $("calcP").classList.toggle("hide"); };
+$("undo").onclick=()=>{ if(undo.length){ redo.push(snap()); prog=JSON.parse(undo.pop()); draw(); } };
+$("redo").onclick=()=>{ if(redo.length){ undo.push(snap()); prog=JSON.parse(redo.pop()); draw(); } };
+const setZoom=z=>{ zoom=Math.min(1.5,Math.max(.6,z)); $("script").style.transform=`scale(${zoom})`; };
+$("zi").onclick=()=>setZoom(zoom+.1); $("zo").onclick=()=>setZoom(zoom-.1);
+load(); uid=Math.max(uid,1000); draw(); addExtras(); resetScene();
+</script>
+</body>
+</html>
